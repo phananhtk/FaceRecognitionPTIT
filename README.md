@@ -37,6 +37,18 @@ docker compose up -d       # http://localhost:8080
 - Lần chạy native đầu, macOS hỏi quyền **Camera** cho Terminal → *Allow* (lỡ từ chối: *System Settings →
   Privacy & Security → Camera*).
 
+**Dừng khi không dùng** (dữ liệu, ảnh, vector đều giữ nguyên, lần sau chạy lại như trên):
+
+```bash
+# Native: bấm Ctrl+C trong cửa sổ đang chạy ./run.sh (dừng cả web lẫn service nhận dạng), rồi tắt Postgres:
+brew services stop postgresql@16
+# Docker: dừng 5 container rồi tắt máy ảo Colima để trả RAM/CPU (chạy lại: colima start && docker compose up -d)
+docker compose stop
+colima stop
+```
+
+Không dùng `docker compose down -v`: cờ `-v` xoá luôn các volume (CSDL, Qdrant, ảnh, mô hình).
+
 ## Kịch bản trình bày (~5 phút)
 
 | Bước | Trang | Nói gì / làm gì |
