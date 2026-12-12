@@ -1,0 +1,8 @@
+# Web admin + service nhận dạng (Python 3.11)
+opencv-python>=4.8          # Docker dùng bản headless (xem Dockerfile)
+numpy>=1.26
+onnxruntime>=1.18           # chạy SCRFD + ArcFace (models/*.onnx, tải bằng scripts/fetch_models.sh)
+qdrant-client>=1.12         # vector DB khuôn mặt (nhúng hoặc server)
+flask>=3.0
+psycopg[binary,pool]>=3.2
+openpyxl>=3.1

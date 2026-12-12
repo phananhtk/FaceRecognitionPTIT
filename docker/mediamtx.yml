@@ -1,0 +1,26 @@
+# Máy chủ luồng video cho Docker Compose (bluenviron/mediamtx).
+#   RTSP   rtsp://localhost:8554/<path>     -> service nhận dạng đọc bằng OpenCV
+#   WebRTC http://localhost:8889/<path>     -> xem trực tiếp trên trình duyệt, độ trễ thấp
+logLevel: info
+rtsp: yes
+rtspAddress: :8554
+rtspTransports: [tcp]
+webrtc: yes
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
+webrtcAdditionalHosts: [127.0.0.1]
+hls: no
+rtmp: no
+srt: no
+api: yes
+apiAddress: :9997
+
+paths:
+  # Camera giả lập: phát lặp video demo (media/demo.mp4, H.264) như một camera IP
+  demo:
+    runOnInit: ffmpeg -hide_banner -loglevel error -re -stream_loop -1 -i /media/demo.mp4 -c copy -f rtsp rtsp://localhost:8554/demo
+    runOnInitRestart: yes
+  # Webcam MacBook đẩy từ máy host: ./scripts/webcam_rtsp.sh (Docker trên macOS không truy cập webcam trực tiếp)
+  cam:
+    source: publisher

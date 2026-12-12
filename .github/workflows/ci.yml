@@ -1,0 +1,57 @@
+# CI: lint + unit test (có Postgres thật để kiểm tra trigger chấm công) + build image Docker.
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: face_id
+          POSTGRES_PASSWORD: face_id
+          POSTGRES_DB: faceid_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U face_id -d faceid_test"
+          --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://face_id:face_id@localhost:5432/faceid_test
+      TZ: Asia/Ho_Chi_Minh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Cài thư viện (OpenCV headless trên máy CI)
+        run: |
+          sed -i 's/^opencv-python\b/opencv-python-headless/' requirements.txt
+          pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Cache mô hình ONNX
+        uses: actions/cache@v4
+        with:
+          path: models
+          key: models-buffalo_l-${{ hashFiles('scripts/fetch_models.sh') }}
+      - name: Tải + kiểm tra SHA-256 mô hình
+        run: bash scripts/fetch_models.sh
+      - name: Test
+        run: pytest -q
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra docker-compose.yml
+        run: docker compose config -q
+      - name: Build image ứng dụng (web + recognizer dùng chung)
+        # mediamtx đóng gói media/demo.mp4 — dữ liệu cá nhân, không có trong git — nên không build ở CI
+        run: docker compose build web
+      - name: Smoke test image
+        run: docker run --rm faceid-app:latest python -c "import app, recognizer, face, vectordb, faceengine; print('ok')"

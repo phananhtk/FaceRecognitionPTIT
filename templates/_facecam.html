@@ -1,0 +1,33 @@
+{# Khung camera dùng chung (trang Camera chấm công và Nhân viên & Train). Logic: static/facecam.js.
+   Dùng: {{ facecam() }} hoặc {% call facecam() %}<nút thêm>{% endcall %} để thêm nút vào hàng thao tác. #}
+{% macro facecam(variant='') %}
+<div class="facecam {{ variant }}" data-facecam>
+  <div class="viewport" data-tone="wait">
+    <img class="fc-img" alt="Hình camera chấm công">
+    <div class="guide" hidden>
+      <span class="corner tl"></span><span class="corner tr"></span>
+      <span class="corner bl"></span><span class="corner br"></span>
+      <span class="scan" aria-hidden="true"></span>
+      <span class="guide-check" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12.5l4.2 4.2L19 7" fill="none"
+          stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </div>
+    <canvas class="fc-landmarks" aria-hidden="true"></canvas>
+    <span class="live">LIVE</span>
+    <span class="fc-light" hidden>☀ Phòng tối · đã tăng sáng hình</span>
+  </div>
+  <div class="status" data-tone="wait" role="status" aria-live="polite">
+    <span class="status-icon" aria-hidden="true"></span>
+    <span class="status-body">
+      <span class="status-text">Đang mở camera…</span>
+      <span class="status-sub" hidden></span>
+    </span>
+    <span class="steps" hidden></span>
+  </div>
+  <div class="actions">
+    <button class="btn btn-accent fc-retry" hidden>↻ Thử lại</button>
+    {% if caller %}{{ caller() }}{% endif %}
+  </div>
+</div>
+{% endmacro %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}Bảng chấm công{% endblock %}
+{% block content %}
+<div class="card pad row" style="align-items:flex-end">
+  <label class="field" style="width:260px">Nhân viên <select id="f-user"><option value="">— Tất cả —</option></select></label>
+  <label class="field" style="width:165px">Từ ngày <input type="date" id="f-from"></label>
+  <label class="field" style="width:165px">Đến ngày <input type="date" id="f-to"></label>
+  <button class="btn btn-outline" id="btn-today">Hôm nay</button>
+  <div style="flex:1"></div>
+  <button class="btn btn-success" id="btn-export">⬇ Xuất Excel</button>
+</div>
+<div class="stats" id="stats"></div>
+<div class="card table-wrap" style="flex:1; min-height:200px">
+  <table>
+    <thead><tr id="thead"></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+<div class="muted" style="font-size:12px">
+  Bấm vào giờ để xem ảnh lúc chấm công · Chuột phải vào ô giờ để thêm giờ / ghi chú · Chuột phải vào tên để xoá nhân viên
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const SLOTS = [['in_time', 'Buổi sáng', '08:00'], ['half_time', 'Buổi trưa', '12:00'],
+               ['half_in_time', 'Đầu chiều', '13:30'], ['out_time', 'Cuối giờ', '17:30']];
+const f = { user: $('#f-user'), from: $('#f-from'), to: $('#f-to') };
+const fmtDay = (iso) => iso.split('-').reverse().join('/');
+let rows = [], categories = [];
+
+const query = () => {
+  const q = new URLSearchParams({ from: f.from.value, to: f.to.value });
+  if (f.user.value) q.set('userId', f.user.value);
+  return q;
+};
+
+async function load() {
+  if (f.to.value < f.from.value) f.to.value = f.from.value;
+  rows = await api('/api/report?' + query());
+  render();
+}
+
+async function loadMembers() {
+  const members = await api('/api/members');
+  const current = f.user.value;
+  f.user.innerHTML = '<option value="">— Tất cả —</option>' +
+    members.map((m) => `<option value="${m.id}">${m.id} - ${esc(m.full_name)}</option>`).join('');
+  f.user.value = current;
+}
+
+// Trạng thái từng cột giờ: 0 không chấm công, 1 đúng giờ, 2 vào muộn / về sớm
+const statusText = (slot, st) => st == 1 ? 'Đúng giờ' : st == 2 ? (slot === 'out_time' ? 'Về sớm' : 'Vào muộn')
+                               : st == 0 ? 'Không chấm công' : '';
+function describe(r) {
+  const lines = SLOTS.some(([s]) => r[s])
+    ? SLOTS.map(([s, label]) => `${label}: ${statusText(s, r[s + '_status'])}`) : ['Không chấm công'];
+  if (r.nghi_phep) lines.push(`Nghỉ phép: ${r.nghi_phep} ngày`);
+  if (r.nghi_khong_phep) lines.push(`Nghỉ không phép: ${r.nghi_khong_phep} ngày`);
+  return lines.join('<br>');
+}
+
+function cell(r, s) {
+  let html = r[s] ? `<span class="t ${r[s + '_status'] == 1 ? 'ok' : 'late'}">${r[s]}</span>`
+           : r[s + '_reason_name'] ? `<span class="reason">${esc(r[s + '_reason_name'])}</span>`
+           : '<span class="muted">—</span>';
+  if (r[s + '_note']) html += ` <span class="note-dot" title="${esc(r[s + '_note'])}">📝</span>`;
+  return html;
+}
+
+function render() {
+  const multi = f.from.value !== f.to.value;
+  const heads = ['STT', 'ID', 'Họ và tên', ...(multi ? ['Ngày'] : []), ...SLOTS.map((x) => x[1]), 'Mô tả'];
+  $('#thead').innerHTML = heads.map((h, i) => `<th class="${i < 2 ? 'c' : ''}">${h}</th>`).join('');
+  $('#tbody').innerHTML = rows.map((r, i) => `<tr data-i="${i}">
+      <td class="c">${i + 1}</td><td class="c">${r.user_id}</td>
+      <td data-name><b>${esc(r.full_name)}</b></td>
+      ${multi ? `<td>${r.report_day ? fmtDay(r.report_day) : '<span class="muted">—</span>'}</td>` : ''}
+      ${SLOTS.map(([s]) => `<td data-slot="${s}">${cell(r, s)}</td>`).join('')}
+      <td class="desc">${describe(r)}</td></tr>`).join('')
+    || `<tr><td colspan="${heads.length}" class="c muted">Không có dữ liệu</td></tr>`;
+
+  const present = rows.filter((r) => SLOTS.some(([s]) => r[s])).length;
+  const late = rows.filter((r) => r.in_time && r.in_time_status == 2).length;
+  const leave = rows.filter((r) => !SLOTS.some(([s]) => r[s]) && SLOTS.some(([s]) => r[s + '_reason'])).length;
+  $('#stats').innerHTML = multi ? '' : [
+    ['', 'Nhân viên', rows.length], ['green', 'Đã chấm công', present], ['red', 'Vào muộn', late],
+    ['orange', 'Có lý do / nghỉ', leave], ['', 'Chưa chấm công', rows.length - present - leave],
+  ].map(([cls, label, n]) => `<div class="card stat ${cls}"><span class="muted">${label}</span><b>${n}</b></div>`).join('');
+}
+
+const rowOf = (el) => rows[el.closest('tr').dataset.i];
+const dayOf = (r) => r.report_day || f.from.value;
+
+$('#tbody').addEventListener('click', (e) => {
+  const t = e.target.closest('.t');
+  if (t) preview(rowOf(t), t.closest('td').dataset.slot);
+});
+$('#tbody').addEventListener('contextmenu', (e) => {
+  const td = e.target.closest('td');
+  if (!td || !td.closest('tr').dataset.i) return;
+  const r = rowOf(td);
+  if (td.dataset.slot) {
+    contextMenu(e, [{ label: 'Thêm giờ chấm công', action: () => addTime(r, td.dataset.slot) },
+                    { label: 'Thêm ghi chú', action: () => addNote(r, td.dataset.slot) }]);
+  } else if (td.hasAttribute('data-name')) {
+    contextMenu(e, [{ label: `Xoá nhân viên ${r.full_name}`, action: () => deleteMember(r) }]);
+  }
+});
+
+async function preview(r, s) {
+  const label = SLOTS.find((x) => x[0] === s)[1];
+  const imgs = await api('/api/images?' + new URLSearchParams({ userId: r.user_id, at: `${dayOf(r)}T${r[s]}` }));
+  modal({
+    title: `${r.full_name} — ${label} ${r[s]} (${fmtDay(dayOf(r))})`, wide: true,
+    body: imgs.length
+      ? `<div class="gallery">${imgs.map((im) => `<figure><img src="${esc(im.url)}" alt=""><figcaption>${im.time}</figcaption></figure>`).join('')}</div>`
+      : '<div class="muted">Không có ảnh chấm công trong khoảng ±15 phút quanh mốc giờ này.</div>',
+  });
+}
+
+function addTime(r, s) {
+  if (!requireLogin()) return;
+  const [, label, defaultTime] = SLOTS.find((x) => x[0] === s);
+  let image = null;
+  const el = modal({
+    title: 'Thêm giờ chấm công',
+    body: `<label class="field">Họ tên <input value="${esc(r.full_name)}" readonly></label>
+      <div class="grid2"><label class="field">Ngày <input value="${fmtDay(dayOf(r))}" readonly></label>
+        <label class="field">Buổi <input value="${label}" readonly></label></div>
+      <label class="field">Giờ chấm công <input type="time" step="1" name="time" value="${r[s] || defaultTime}"></label>
+      <label class="field">Ảnh chấm công (không bắt buộc) <input type="file" name="image" accept="image/*"></label>
+      <img name="preview" alt="" style="max-width:100%; display:none; border-radius:8px">`,
+    onOk: async (m) => {
+      await api('/api/time', { method: 'POST', body: {
+        user_id: r.user_id, day: dayOf(r), slot: s, time: $('[name=time]', m).value, image } });
+      toast('Đã thêm giờ chấm công', 'ok');
+      load();
+    },
+  });
+  $('[name=image]', el).onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      image = reader.result;
+      Object.assign($('[name=preview]', el), { src: image }).style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  };
+}
+
+function addNote(r, s) {
+  if (!requireLogin()) return;
+  const options = (type, selected) => categories.filter((c) => c.type === type)
+    .map((c) => `<option value="${c.code}" ${c.code === selected ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  modal({
+    title: 'Thêm ghi chú chấm công',
+    body: `<label class="field">Họ tên <input value="${esc(r.full_name)} — ${fmtDay(dayOf(r))}" readonly></label>
+      <div class="grid2"><label class="field">Loại <select name="reason">${options('REASON', r[s + '_reason'])}</select></label>
+        <label class="field">Áp dụng cho <select name="time">${options('TIME', s.toUpperCase())}</select></label></div>
+      <label class="field">Ghi chú <textarea name="note" rows="3">${esc(r[s + '_note'] || '')}</textarea></label>`,
+    onOk: async (m) => {
+      await api('/api/note', { method: 'POST', body: {
+        user_id: r.user_id, day: dayOf(r), time_code: $('[name=time]', m).value,
+        reason: $('[name=reason]', m).value, note: $('[name=note]', m).value } });
+      toast('Đã thêm ghi chú', 'ok');
+      load();
+    },
+  });
+}
+
+async function deleteMember(r) {
+  if (!requireLogin()) return;
+  if (!confirm(`Xoá nhân viên "${r.full_name}"?\nẢnh train được chuyển vào thư mục data/deleted.`)) return;
+  await api(`/api/members/${r.user_id}`, { method: 'DELETE' });
+  toast('Đã xoá nhân viên', 'ok');
+  await loadMembers();
+  load();
+}
+
+f.from.value = f.to.value = today();
+[f.user, f.from, f.to].forEach((el) => el.addEventListener('change', load));
+$('#btn-today').onclick = () => { f.from.value = f.to.value = today(); load(); };
+$('#btn-export').onclick = () => { location.href = '/api/export?' + query(); };
+// Đang xem hôm nay thì tự làm mới để thấy lượt chấm công vừa xảy ra
+setInterval(() => { if (!$('.modal-bg') && f.to.value >= today()) load(); }, 10000);
+
+(async () => {
+  categories = await api('/api/categories');
+  await loadMembers();
+  load();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,963 @@
+{
+ "people": 34,
+ "gallery": 6860,
+ "probe": 6876,
+ "genuine_score_p50": 0.08093252032995224,
+ "genuine_score_p99": 0.29486796259880066,
+ "stranger_best_p1": 0.6345024108886719,
+ "stranger_best_min": 0.5831426978111267,
+ "grid": [
+  {
+   "threshold": 0.4,
+   "ratio": 0.6,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "ratio": 0.65,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "ratio": 0.7,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "ratio": 0.75,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "ratio": 0.8,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "ratio": 0.85,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "ratio": 0.9,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "ratio": 0.95,
+   "genuine_accept": 0.9994182664339732,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.42,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.44,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.46,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.48,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.52,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.54,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.56,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.58,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0008726003490401396
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0008726003490401396
+  },
+  {
+   "threshold": 0.6,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0008726003490401396
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.002617801047120419
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0034904013961605585
+  },
+  {
+   "threshold": 0.62,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0034904013961605585
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.006544502617801047
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.014397905759162303
+  },
+  {
+   "threshold": 0.64,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.015706806282722512
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.009162303664921465
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.04072134962187318
+  },
+  {
+   "threshold": 0.66,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.05162885398487493
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.010907504363001745
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.08071553228621292
+  },
+  {
+   "threshold": 0.68,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.13627108784176847
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.010907504363001745
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.1026759744037231
+  },
+  {
+   "threshold": 0.7,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.24083769633507854
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.6,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.65,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.7,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.75,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.8,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.0
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.85,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.010907504363001745
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.9,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.10922047702152414
+  },
+  {
+   "threshold": 0.72,
+   "ratio": 0.95,
+   "genuine_accept": 1.0,
+   "genuine_wrong": 0.0,
+   "stranger_accept": 0.32577079697498545
+  }
+ ]
+}

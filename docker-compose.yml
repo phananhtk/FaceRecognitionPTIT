@@ -1,0 +1,111 @@
+# FaceID chấm công — microservices:
+#   web (Web Admin) · recognizer (nhận dạng real-time) · postgres · qdrant (vector DB) · mediamtx (RTSP/WebRTC)
+#
+#   ./scripts/docker_seed.sh            lần đầu: build image, chép mô hình + ảnh train (+ dữ liệu chấm công) vào volume
+#   docker compose up -d                -> http://localhost:8080   (camera giả lập: video demo qua RTSP)
+#   ./scripts/webcam_rtsp.sh & CAMERA_URL=rtsp://mediamtx:8554/cam docker compose up -d recognizer   (webcam thật)
+#
+# Dữ liệu nằm trong volume (không bind-mount thư mục dự án) để chạy được cả trên Colima, vốn chỉ chia sẻ ~/.
+name: faceid
+
+x-env: &env
+  DATABASE_URL: postgresql://face_id:face_id@postgres:5432/faceid
+  QDRANT_URL: http://qdrant:6333
+  RECOGNIZER_URL: http://recognizer:8001
+  TZ: Asia/Ho_Chi_Minh
+
+x-app: &app
+  build: .
+  image: faceid-app:latest
+  env_file:
+    - path: .env              # ADMIN_USER, ADMIN_PASSWORD, SECRET_KEY, ngưỡng nhận diện...
+      required: false
+  volumes:
+    - appdata:/app/data       # ảnh train, ảnh chấm công, bộ nhớ đệm vector (dùng chung web + recognizer)
+    - models:/app/models      # SCRFD + ArcFace (.onnx)
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: face_id
+      POSTGRES_PASSWORD: face_id
+      POSTGRES_DB: faceid
+      TZ: Asia/Ho_Chi_Minh
+      PGTZ: Asia/Ho_Chi_Minh
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U face_id -d faceid"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.20.3
+    volumes:
+      - qdrant:/qdrant/storage
+    ports:
+      - "127.0.0.1:6333:6333"   # dashboard: http://localhost:6333/dashboard
+    restart: unless-stopped
+
+  mediamtx:
+    build:
+      context: .
+      dockerfile: docker/mediamtx.Dockerfile
+    image: faceid-mediamtx:latest
+    ports:
+      - "8554:8554"             # RTSP
+      - "8889:8889"             # WebRTC (trang xem)
+      - "8189:8189"             # WebRTC ICE/TCP
+      - "8189:8189/udp"         # WebRTC ICE/UDP
+    restart: unless-stopped
+
+  web:
+    <<: *app
+    command: ["python", "app.py"]
+    environment:
+      <<: *env
+      HOST: 0.0.0.0
+      PORT: "5001"
+    ports:
+      - "8080:5001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5001/login', timeout=3)"]
+      interval: 5s
+      retries: 20
+
+  recognizer:
+    <<: *app
+    command: ["python", "recognizer.py"]
+    environment:
+      <<: *env
+      RECOGNIZER_HOST: 0.0.0.0
+      CAMERA_SOURCE: ${CAMERA_URL:-rtsp://mediamtx:8554/demo}
+      CAMERA_MIRROR: "0"
+    ports:
+      - "127.0.0.1:8002:8001"   # /metrics, /api/status (8002 để không trùng bản native)
+    depends_on:
+      web:
+        condition: service_healthy   # web tạo schema Postgres trước
+      qdrant:
+        condition: service_started
+      mediamtx:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health', timeout=3)"]
+      interval: 10s
+      start_period: 120s
+      retries: 10
+
+volumes:
+  pgdata:
+  qdrant:
+  appdata:
+  models:

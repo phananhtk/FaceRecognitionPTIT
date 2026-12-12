@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.env
+data/
+benchmark/.venv/
+benchmark/models/
+models/
+media/
+
+.DS_Store
+*.log
+.pytest_cache/
+.ruff_cache/

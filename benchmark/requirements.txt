@@ -1,0 +1,14 @@
+# Môi trường RIÊNG cho so sánh mô hình (CLO1) — không ảnh hưởng app chính.
+numpy
+opencv-contrib-python      # Haar Cascade + LBPH (cv2.face)
+torch
+torchvision
+onnxruntime                # ArcFace, SCRFD
+ultralytics                # YOLOv8-Face
+batch-face                 # RetinaFace (PyTorch)
+face_recognition           # baseline HOG + dlib
+setuptools<81              # face_recognition_models còn dùng pkg_resources
+scikit-learn
+matplotlib
+tqdm                       # facenet-pytorch cần
+# facenet-pytorch cài riêng với --no-deps (bản trên PyPI ghim torch<2.3, numpy<2)

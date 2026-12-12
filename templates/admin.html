@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% from "_facecam.html" import facecam %}
+{% block title %}Nhân viên & Train{% endblock %}
+{% block content %}
+<div class="admin">
+  <!-- Danh sách nhân viên -->
+  <div class="card">
+    <div class="pad stack" style="border-bottom:1px solid var(--border)">
+      <div class="row" style="justify-content:space-between"><b>Nhân viên</b><span class="muted" id="emp-total"></span></div>
+      <input id="search" placeholder="Tìm theo tên hoặc mã...">
+    </div>
+    <div class="emp-list" id="emp-list"></div>
+    <div class="pad"><button class="btn btn-primary" style="width:100%; justify-content:center" id="btn-add">+ Thêm nhân viên</button></div>
+  </div>
+
+  <!-- Camera + chụp ảnh -->
+  <div class="card pad stack" style="min-height:0">
+    <div class="empty" id="empty"><p>Chọn nhân viên bên trái để chụp ảnh khuôn mặt.<br>Sau khi chụp đủ ảnh, bấm <b>Train</b> để cập nhật model.</p></div>
+    <div class="stack" id="capture" style="display:none; flex:1; min-height:0">
+      <h2 id="cap-title"></h2>
+      {{ facecam('facecam--panel') }}
+      <div class="row">
+        <button class="btn btn-primary" id="btn-one">📷 Chụp 1 ảnh</button>
+        <button class="btn btn-success" id="btn-auto">▶ Tự động chụp 20 ảnh</button>
+        <button class="btn btn-danger" id="btn-stop" style="display:none">■ Dừng</button>
+        <div class="progress"><div id="bar"></div></div>
+        <span class="muted"><b id="count">0</b> ảnh · <span id="hint"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Thông tin + train -->
+  <div class="card pad stack">
+    <div><div class="muted">Đang chọn</div><b id="sel-name">—</b> <span class="muted" id="sel-id"></span></div>
+    <button class="btn btn-outline" id="btn-del" style="display:none">Xoá nhân viên này</button>
+    <hr style="border:0; border-top:1px solid var(--border)">
+    <b>Train model</b>
+    <div class="muted" style="font-size:13px">Mã hoá ảnh khuôn mặt thành vector ArcFace 512 chiều và lưu vào Qdrant.
+      Ảnh đã mã hoá được nhớ lại, nên train lại chỉ xử lý ảnh mới (vài giây).</div>
+    <div id="train-msg" class="muted" style="min-height:40px"></div>
+    <button class="btn btn-success" id="btn-train" style="justify-content:center">▶ Bắt đầu train</button>
+    <hr style="border:0; border-top:1px solid var(--border)">
+    <div class="grid2">
+      <div><div class="muted">Nhân viên</div><b id="tot-emp" style="font-size:20px">–</b></div>
+      <div><div class="muted">Ảnh train</div><b id="tot-photo" style="font-size:20px">–</b></div>
+    </div>
+    <hr style="border:0; border-top:1px solid var(--border)">
+    <b>Service nhận dạng</b>
+    <div id="sys" class="muted" style="font-size:13px">Đang kết nối...</div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='facecam.js') }}"></script>
+<script>
+const AUTO_TARGET = 20, MIN_PHOTOS = 10;
+// Cùng khung camera với trang chấm công; chỉ chạy khi đang chọn nhân viên để chụp ảnh
+const cam = FaceCam($('[data-facecam]'), {
+  autoStart: false,
+  text: {
+    paused: 'Chọn nhân viên để bật camera.',
+    stranger_sub: 'Chưa có trong dữ liệu: chụp đủ ảnh rồi bấm Train để hệ thống nhận ra.',
+  },
+});
+let employees = [], current = null, autoTimer = null;
+
+async function loadEmployees() {
+  employees = await api('/api/employees');
+  renderList();
+}
+
+function renderList() {
+  const q = $('#search').value.toLowerCase();
+  $('#emp-list').innerHTML = employees
+    .filter((e) => e.full_name.toLowerCase().includes(q) || String(e.id).includes(q))
+    .map((e) => `<div class="emp ${current && current.id === e.id ? 'active' : ''}" data-id="${e.id}">
+        <div class="avatar">${esc(initials(e.full_name))}</div>
+        <div class="info"><b>${esc(e.full_name)}</b><span class="muted">ID: ${e.id}</span></div>
+        <span class="badge ${e.photos >= MIN_PHOTOS ? 'ok' : ''}">${e.photos} ảnh</span></div>`).join('');
+  $('#emp-total').textContent = `${employees.length} người`;
+  $('#tot-emp').textContent = employees.length;
+  $('#tot-photo').textContent = employees.reduce((n, e) => n + e.photos, 0).toLocaleString('vi-VN');
+}
+
+function select(id) {
+  current = employees.find((e) => e.id === id) || null;
+  $('#empty').style.display = current ? 'none' : 'grid';
+  $('#capture').style.display = current ? 'flex' : 'none';
+  if (current) cam.start(); else cam.stop();
+  $('#btn-del').style.display = current ? 'inline-flex' : 'none';
+  $('#sel-name').textContent = current ? current.full_name : '—';
+  $('#sel-id').textContent = current ? `(ID ${current.id})` : '';
+  if (current) {
+    $('#cap-title').textContent = `${current.full_name} — chụp ảnh khuôn mặt`;
+    updateCount();
+  }
+  renderList();
+}
+
+function updateCount() {
+  $('#count').textContent = current.photos;
+  $('#hint').textContent = current.photos >= MIN_PHOTOS ? '✓ đủ ảnh để train' : `cần thêm ${MIN_PHOTOS - current.photos} ảnh`;
+}
+
+async function captureOne() {
+  const d = await api(`/api/employees/${current.id}/capture`, { method: 'POST' });
+  current.photos = d.photos;
+  updateCount();
+  renderList();
+}
+
+function stopAuto(done) {
+  clearTimeout(autoTimer);
+  autoTimer = null;
+  $('#btn-auto').style.display = 'inline-flex';
+  $('#btn-stop').style.display = 'none';
+  $('#bar').style.width = '0';
+  if (done) toast(`Đã chụp ${done} ảnh`, 'ok');
+}
+
+function startAuto() {
+  let n = 0;
+  $('#btn-auto').style.display = 'none';
+  $('#btn-stop').style.display = 'inline-flex';
+  toast(`Tự động chụp ${AUTO_TARGET} ảnh — hãy xoay nhẹ đầu sang các hướng`, 'info');
+  const step = async () => {
+    try { await captureOne(); n++; } catch (_) { /* không thấy mặt: thử lại ở lần sau */ }
+    $('#bar').style.width = `${(n / AUTO_TARGET) * 100}%`;
+    if (n < AUTO_TARGET && autoTimer) autoTimer = setTimeout(step, 700);
+    else stopAuto(n);
+  };
+  autoTimer = setTimeout(step, 0);
+}
+
+function addEmployee() {
+  modal({
+    title: 'Thêm nhân viên mới', okText: 'Thêm',
+    body: `<label class="field">Mã nhân viên (số) <input name="id" type="number" min="1" placeholder="VD: 200"></label>
+           <label class="field">Họ và tên <input name="name" placeholder="VD: Nguyễn Văn A"></label>`,
+    onOk: async (m) => {
+      const id = $('[name=id]', m).value.trim(), name = $('[name=name]', m).value.trim();
+      await api('/api/employees', { method: 'POST', body: { id, name } });
+      toast(`Đã thêm ${name}`, 'ok');
+      await loadEmployees();
+      select(Number(id));
+    },
+  });
+}
+
+async function deleteEmployee() {
+  if (!confirm(`Xoá nhân viên "${current.full_name}"?\nẢnh train được chuyển vào thư mục data/deleted.`)) return;
+  await api(`/api/members/${current.id}`, { method: 'DELETE' });
+  toast('Đã xoá nhân viên', 'ok');
+  select(null);
+  loadEmployees();
+}
+
+async function pollTrain() {
+  const s = await api('/api/train/status');
+  $('#train-msg').textContent = s.message;
+  $('#train-msg').style.color = s.ok === true ? 'var(--green)' : s.ok === false ? 'var(--red)' : '';
+  $('#btn-train').disabled = s.running;
+  if (s.running) setTimeout(pollTrain, 1000);
+  else if (s.ok !== null) toast(s.message, s.ok ? 'ok' : 'err');
+}
+
+$('#emp-list').addEventListener('click', (e) => { const el = e.target.closest('.emp'); if (el) select(Number(el.dataset.id)); });
+$('#search').addEventListener('input', renderList);
+$('#btn-add').onclick = addEmployee;
+$('#btn-del').onclick = deleteEmployee;
+$('#btn-one').onclick = () => captureOne().then(() => toast('Đã chụp 1 ảnh', 'ok'), () => {});
+$('#btn-auto').onclick = startAuto;
+$('#btn-stop').onclick = () => stopAuto();
+$('#btn-train').onclick = async () => { await api('/api/train', { method: 'POST' }); pollTrain(); };
+
+async function pollSystem() {
+  try {
+    const r = await fetch('/api/system'), s = await r.json();
+    if (!r.ok) throw new Error(s.error);
+    const L = s.latency_ms, ms = (k) => `${L[k].p50} / ${L[k].p95}`;
+    $('#sys').innerHTML = `<div>${esc(s.model)}</div>
+      <div>${esc(s.vector_db)}: <b>${s.vectors.toLocaleString('vi-VN')}</b> vector · ${s.people} người</div>
+      <div>Camera: ${s.camera_error ? `<span style="color:var(--red)">${esc(s.camera_error)}</span>` : `${s.camera_fps} khung/giây`}</div>
+      <table class="lat"><tr><th>Độ trễ (ms)</th><th>p50 / p95</th></tr>
+        <tr><td>Tìm mặt (SCRFD)</td><td>${ms('detect')}</td></tr>
+        <tr><td>Mã hoá (ArcFace)</td><td>${ms('embed')}</td></tr>
+        <tr><td>Tra Qdrant + quyết định</td><td>${ms('search')}</td></tr>
+        <tr><td><b>Tổng 1 khung</b></td><td><b>${ms('total')}</b></td></tr>
+        <tr><td>Từ lúc camera chụp</td><td>${ms('frame_age')}</td></tr></table>
+      <div>${s.frames.toLocaleString('vi-VN')} khung đã xử lý · ${s.checkins} lượt chấm công</div>`;
+  } catch (e) {
+    $('#sys').innerHTML = `<span style="color:var(--red)">${esc(e.message || 'Service nhận dạng chưa chạy')}</span>`;
+  }
+}
+
+loadEmployees();
+pollSystem();
+setInterval(pollSystem, 3000);
+api('/api/train/status').then((s) => {
+  $('#train-msg').textContent = s.message;
+  if (s.running) pollTrain();
+});
+</script>
+{% endblock %}

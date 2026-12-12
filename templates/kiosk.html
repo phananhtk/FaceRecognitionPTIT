@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_facecam.html" import facecam %}
+{% block title %}Camera chấm công{% endblock %}
+{% block body_class %}kiosk-page{% endblock %}
+{% block content %}
+<div class="kiosk">
+  <section class="scan-area" aria-label="Camera chấm công">
+    {% call facecam() %}
+      <button class="btn btn-ghost" id="btn-voice" aria-pressed="false">🔈 Bật lời chào</button>
+      <button class="btn btn-ghost" id="btn-full" hidden>⛶ Toàn màn hình</button>
+    {% endcall %}
+  </section>
+
+  <aside class="side">
+    <div class="card today">
+      <div class="muted">Hôm nay đã chấm công</div>
+      <div><span class="big-num" id="present">–</span> <span class="muted">/ <span id="total">–</span> người</span></div>
+    </div>
+    <div class="card recent-card">
+      <b>Lượt chấm công gần đây</b>
+      <div class="recent" id="recent"></div>
+    </div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='facecam.js') }}"></script>
+<script src="{{ url_for('static', filename='kiosk.js') }}"></script>
+{% endblock %}

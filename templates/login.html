@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập{% endblock %}
+{% block content %}
+<form class="login card" method="post">
+  <h2>Đăng nhập quản trị</h2>
+  <input type="hidden" name="next" value="{{ next }}">
+  <label class="field">Tên đăng nhập <input name="username" autofocus autocomplete="username"></label>
+  <label class="field">Mật khẩu <input name="password" type="password" autocomplete="current-password"></label>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <button class="btn btn-primary" style="justify-content:center">Đăng nhập</button>
+  <div class="muted" style="font-size:12px">Xem bảng chấm công không cần đăng nhập; sửa giờ, ghi chú, quản lý nhân viên thì cần.</div>
+</form>
+{% endblock %}

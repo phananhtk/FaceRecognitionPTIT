@@ -1,0 +1,11 @@
+.venv
+benchmark
+data
+models
+media/*
+!media/demo.mp4
+tests
+.env
+**/__pycache__
+.git
+.github
