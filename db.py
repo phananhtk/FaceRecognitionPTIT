@@ -4,17 +4,10 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
 import config
+from attendance import LEAVE_COLUMN, NOTE_SLOTS, SLOTS
 
 pool = ConnectionPool(config.DATABASE_URL, min_size=1, max_size=8, open=False,
                       kwargs={"autocommit": True, "row_factory": dict_row})
-
-SLOTS = ("in_time", "half_time", "half_in_time", "out_time")   # sáng, trưa, đầu chiều, cuối giờ
-NOTE_SLOTS = {                                                  # mã buổi (category TIME) -> cột áp dụng
-    "IN_TIME": SLOTS[:1], "HALF_TIME": SLOTS[1:2], "HALF_IN_TIME": SLOTS[2:3], "OUT_TIME": SLOTS[3:],
-    "FULL_SANG": SLOTS[:2], "FULL_CHIEU": SLOTS[2:], "FULL": SLOTS,
-}
-LEAVE_COLUMN = {"NGHI_PHEP": "nghi_phep", "NGHI_KHONG_PHEP": "nghi_khong_phep"}
-
 
 def init(apply_schema=True):
     """Mở pool; web admin còn tạo/cập nhật schema (schema.sql chạy lại nhiều lần được).

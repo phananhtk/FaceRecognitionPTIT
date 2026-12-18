@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_facecam.html" import facecam %}
+
 {% block title %}Nhân viên & Train{% endblock %}
 {% block content %}
 <div class="admin">
@@ -18,7 +18,12 @@
     <div class="empty" id="empty"><p>Chọn nhân viên bên trái để chụp ảnh khuôn mặt.<br>Sau khi chụp đủ ảnh, bấm <b>Train</b> để cập nhật model.</p></div>
     <div class="stack" id="capture" style="display:none; flex:1; min-height:0">
       <h2 id="cap-title"></h2>
-      {{ facecam('facecam--panel') }}
+      <video id="client-video" autoplay muted playsinline style="width:100%;flex:1;min-height:160px;object-fit:contain;background:#101828;border-radius:14px;transform:scaleX(-1)"></video>
+      <div class="muted" role="status" id="camera-status"></div>
+      <div class="row">
+        <button id="camera-toggle" class="btn btn-outline">Bật camera máy này</button>
+        <label class="btn btn-outline">Chọn ảnh từ thiết bị<input id="camera-file" type="file" hidden accept="image/jpeg,image/png" capture="user"></label>
+      </div>
       <div class="row">
         <button class="btn btn-primary" id="btn-one">📷 Chụp 1 ảnh</button>
         <button class="btn btn-success" id="btn-auto">▶ Tự động chụp 20 ảnh</button>
@@ -51,18 +56,11 @@
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="{{ url_for('static', filename='facecam.js') }}"></script>
+<script src="{{ url_for('static', filename='client-camera.js') }}"></script>
 <script>
 const AUTO_TARGET = 20, MIN_PHOTOS = 10;
-// Cùng khung camera với trang chấm công; chỉ chạy khi đang chọn nhân viên để chụp ảnh
-const cam = FaceCam($('[data-facecam]'), {
-  autoStart: false,
-  text: {
-    paused: 'Chọn nhân viên để bật camera.',
-    stranger_sub: 'Chưa có trong dữ liệu: chụp đủ ảnh rồi bấm Train để hệ thống nhận ra.',
-  },
-});
-let employees = [], current = null, autoTimer = null;
+const cam = clientCamera();
+let employees = [], current = null;
 
 async function loadEmployees() {
   employees = await api('/api/employees');
@@ -102,36 +100,6 @@ function updateCount() {
   $('#hint').textContent = current.photos >= MIN_PHOTOS ? '✓ đủ ảnh để train' : `cần thêm ${MIN_PHOTOS - current.photos} ảnh`;
 }
 
-async function captureOne() {
-  const d = await api(`/api/employees/${current.id}/capture`, { method: 'POST' });
-  current.photos = d.photos;
-  updateCount();
-  renderList();
-}
-
-function stopAuto(done) {
-  clearTimeout(autoTimer);
-  autoTimer = null;
-  $('#btn-auto').style.display = 'inline-flex';
-  $('#btn-stop').style.display = 'none';
-  $('#bar').style.width = '0';
-  if (done) toast(`Đã chụp ${done} ảnh`, 'ok');
-}
-
-function startAuto() {
-  let n = 0;
-  $('#btn-auto').style.display = 'none';
-  $('#btn-stop').style.display = 'inline-flex';
-  toast(`Tự động chụp ${AUTO_TARGET} ảnh — hãy xoay nhẹ đầu sang các hướng`, 'info');
-  const step = async () => {
-    try { await captureOne(); n++; } catch (_) { /* không thấy mặt: thử lại ở lần sau */ }
-    $('#bar').style.width = `${(n / AUTO_TARGET) * 100}%`;
-    if (n < AUTO_TARGET && autoTimer) autoTimer = setTimeout(step, 700);
-    else stopAuto(n);
-  };
-  autoTimer = setTimeout(step, 0);
-}
-
 function addEmployee() {
   modal({
     title: 'Thêm nhân viên mới', okText: 'Thêm',
@@ -168,9 +136,6 @@ $('#emp-list').addEventListener('click', (e) => { const el = e.target.closest('.
 $('#search').addEventListener('input', renderList);
 $('#btn-add').onclick = addEmployee;
 $('#btn-del').onclick = deleteEmployee;
-$('#btn-one').onclick = () => captureOne().then(() => toast('Đã chụp 1 ảnh', 'ok'), () => {});
-$('#btn-auto').onclick = startAuto;
-$('#btn-stop').onclick = () => stopAuto();
 $('#btn-train').onclick = async () => { await api('/api/train', { method: 'POST' }); pollTrain(); };
 
 async function pollSystem() {
@@ -180,7 +145,7 @@ async function pollSystem() {
     const L = s.latency_ms, ms = (k) => `${L[k].p50} / ${L[k].p95}`;
     $('#sys').innerHTML = `<div>${esc(s.model)}</div>
       <div>${esc(s.vector_db)}: <b>${s.vectors.toLocaleString('vi-VN')}</b> vector · ${s.people} người</div>
-      <div>Camera: ${s.camera_error ? `<span style="color:var(--red)">${esc(s.camera_error)}</span>` : `${s.camera_fps} khung/giây`}</div>
+      <div>Camera chấm công: ${s.camera_error ? `<span style="color:var(--red)">${esc(s.camera_error)}</span>` : `${s.camera_fps} khung/giây`}</div>
       <table class="lat"><tr><th>Độ trễ (ms)</th><th>p50 / p95</th></tr>
         <tr><td>Tìm mặt (SCRFD)</td><td>${ms('detect')}</td></tr>
         <tr><td>Mã hoá (ArcFace)</td><td>${ms('embed')}</td></tr>

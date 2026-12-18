@@ -1,0 +1,5 @@
+-r requirements.txt
+oracledb>=2.5
+waitress>=3.0.2,<4
+cheroot>=10.0
+cryptography>=42

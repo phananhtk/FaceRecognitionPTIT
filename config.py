@@ -17,6 +17,7 @@ def _env_float(key, default):
     return float(os.getenv(key, default))
 
 
+DB_BACKEND = os.getenv("DB_BACKEND", "postgres").strip().lower()
 DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://face_id:face_id@localhost:5432/faceid")
 HOST = os.getenv("HOST", "127.0.0.1")   # "0.0.0.0" để máy khác trong mạng LAN xem được
 PORT = int(os.getenv("PORT", "5001"))
@@ -32,8 +33,8 @@ DISPLAY_BRIGHTEN = os.getenv("DISPLAY_BRIGHTEN", "1") == "1"
 
 # Dữ liệu
 DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
-TRAIN_DIR = DATA_DIR / "train"      # mỗi người 1 thư mục "<id>_<tên>" chứa ảnh khuôn mặt
-LOG_DIR = DATA_DIR / "logs"         # ảnh chụp lúc chấm công: logs/yyyy_mm_dd/<id>/<epoch>.jpg
+TRAIN_DIR = Path(os.getenv("FACE_TRAIN_DIR", DATA_DIR / "train"))      # <id>_<tên>
+LOG_DIR = Path(os.getenv("FACE_LOG_ROOT", DATA_DIR)) / "logs"         # logs/yyyy_mm_dd/<id>/<epoch>.jpg
 TRASH_DIR = DATA_DIR / "deleted"    # ảnh của nhân viên đã xoá (không xoá hẳn)
 EMBEDDINGS_PATH = DATA_DIR / "embeddings_arcface.npz"  # vector ArcFace của từng ảnh train (bộ nhớ đệm khi train lại)
 

@@ -26,7 +26,7 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 
 import config  # noqa: E402
-import db  # noqa: E402
+from storage import db  # noqa: E402
 import faceengine  # noqa: E402
 import vectordb  # noqa: E402
 from people import ascii_text, person_dirs, photos  # noqa: E402
@@ -54,7 +54,7 @@ def _init_worker():
 def _encode_file(path):
     """Vector ArcFace của khuôn mặt lớn nhất trong ảnh train, hoặc None nếu không thấy mặt."""
     try:
-        img = cv2.imread(path)
+        img = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
         if img is None:
             return None
         h, w = img.shape[:2]   # ảnh cắt sát mặt: thêm viền để detector thấy đủ cả khuôn mặt
@@ -113,7 +113,9 @@ class Camera:
 
     def __init__(self, source):
         self.source = int(source) if str(source).isdigit() else source
-        self.is_file = isinstance(self.source, str) and Path(self.source).is_file()
+        network = "://" in str(self.source)
+        self.label = "Camera IP" if network else str(self.source)
+        self.is_file = not network and isinstance(self.source, str) and Path(self.source).is_file()
         self.error = "Đang mở camera..."
         self.fps = 0.0
         self._frame, self._stamp, self._lock = None, 0.0, threading.Lock()
@@ -123,7 +125,7 @@ class Camera:
         while True:
             cap = cv2.VideoCapture(self.source)
             if not cap.isOpened():
-                self.error = f"Không mở được camera: {self.source}"
+                self.error = f"Không mở được camera: {self.label}"
                 time.sleep(2)
                 continue
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
@@ -159,6 +161,14 @@ class Camera:
 def roi(frame):
     """Khung vàng ở giữa hình (x, y, cạnh) — chỉ nhận diện người đứng trong khung."""
     h, w = frame.shape[:2]
+    if os.getenv("CAMERA_ROI"):
+        # x, y, cạnh tính theo khung hình tham chiếu 2560 x 1440 của camera hành lang.
+        left, top, size = map(int, os.environ["CAMERA_ROI"].split(","))
+        side = round(size * min(w / 2560, h / 1440))
+        x, y = round(left * w / 2560), round(top * h / 1440)
+        if min(x, y) < 0 or side < 1 or x + side > w or y + side > h:
+            raise ValueError("CAMERA_ROI vượt giới hạn khung hình")
+        return x, y, side
     side = int(min(h, w) * 0.8)
     return (w - side) // 2, (h - side) // 2, side
 
@@ -278,10 +288,16 @@ class Recognizer:
         return self._names
 
     def _run(self):
+        last_stamp = None
         while True:
             started = time.time()
             frame, stamp = self.camera.read(with_time=True)
-            if frame is not None:
+            if frame is None or started - stamp > 3:
+                self._votes.clear()
+            elif stamp != last_stamp:
+                if last_stamp is not None and stamp - last_stamp > 3:
+                    self._votes.clear()
+                last_stamp = stamp
                 try:
                     self._process(frame, stamp)
                 except Exception as e:  # không để lỗi DB/Qdrant/ảnh làm dừng luồng nhận diện
@@ -366,14 +382,15 @@ class Recognizer:
                 if logged and time.time() - logged < config.COOLDOWN_SECONDS:
                     item["logged_at"] = datetime.fromtimestamp(logged).strftime("%H:%M:%S")
             faces.append(item)
-        return {"at": time.time(), "frame": [w, h], "roi": [x / w, y / h, side / w, side / h],
+        return {"at": time.time(), "frame": [w, h], "roi": [(w - x - side if config.CAMERA_MIRROR else x) / w,
+                        y / h, side / w, side / h],
                 "faces": faces, "state": live_state(faces, small), "luma": round(self.luma or 0, 3),
                 "brightened": bool(config.DISPLAY_BRIGHTEN and display_gamma(self.luma) < 1)}
 
     def _log(self, user_id, name, image):
         now = datetime.now().replace(microsecond=0)
         img_url = f"logs/{now:%Y_%m_%d}/{user_id}/{int(now.timestamp())}.jpg"
-        path = config.DATA_DIR / img_url
+        path = config.LOG_DIR.parent / img_url
         path.parent.mkdir(parents=True, exist_ok=True)
         cv2.imwrite(str(path), image, [cv2.IMWRITE_JPEG_QUALITY, 85])
         db.add_log(user_id, name, now, img_url)

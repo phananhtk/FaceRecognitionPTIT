@@ -66,10 +66,10 @@ def test_kiosk_page_uses_clean_stream_and_overlay_script(client):
     assert 'aria-live="polite"' in html and 'id="btn-full"' in html
 
 
-def test_admin_camera_uses_same_component(client):
+def test_admin_camera_uses_browser(client):
     login(client)
     html = client.get("/admin").get_data(as_text=True)
-    assert "data-facecam" in html and "facecam.js" in html and 'src="/video_feed"' not in html
+    assert "client-video" in html and "client-camera.js" in html and "video_feed" not in html
     assert 'href="/report"' in html and "Đăng xuất" in html          # đã đăng nhập: thấy đủ menu
 
 
@@ -108,3 +108,26 @@ def test_guest_sees_only_recent_log_images(client, database, tmp_path, monkeypat
     assert client.get("/logs/2026_12_14/901/b.jpg").status_code == 401      # ảnh khác: cần đăng nhập
     login(client)
     assert client.get("/logs/2026_12_14/901/b.jpg").status_code == 200
+
+
+def test_client_capture(client, tmp_path, monkeypatch):
+    import cv2
+    import numpy as np
+
+    monkeypatch.setattr(config, 'TRAIN_DIR', tmp_path)
+    monkeypatch.setattr(webapp.db, 'member_names', lambda: {42: "Test"})
+    url = '/api/employees/42/capture'
+    assert client.post(url).status_code == 401
+    login(client)
+    assert client.post(url).status_code == 415
+    assert client.post(url, data=b'bad', content_type='image/jpeg').status_code == 400
+    data = cv2.imencode('.jpg', np.zeros((60, 80, 3), dtype=np.uint8))[1].tobytes()
+    opts = dict(data=data, content_type='image/jpeg')
+    assert client.post('/api/employees/3/capture', **opts).status_code == 404
+    monkeypatch.setattr(webapp, '_client_face', lambda frame: None)
+    assert client.post(url, **opts).status_code == 422
+    assert not list(tmp_path.iterdir())
+    monkeypatch.setattr(webapp, '_client_face', lambda frame: frame[:20, :20])
+    assert client.post(url, **opts).json == {'photos': 1}
+    assert client.post(url, **opts).json == {'photos': 2}
+    assert len(list((tmp_path / '42_Test').glob('*.jpg'))) == 2

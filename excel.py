@@ -5,7 +5,7 @@ from io import BytesIO
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Border, Font, Side
 
-from db import SLOTS
+from attendance import SLOTS
 
 SLOT_HEADERS = ("8:00", "12:00", "13:30", "17:30")  # vào sáng, ra trưa, vào chiều, về
 FONT = "Times New Roman"

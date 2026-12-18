@@ -23,7 +23,7 @@ import cv2
 from flask import Flask, Response, jsonify, request
 
 import config
-import db
+from storage import db
 import face
 import faceengine
 from people import person_dirs, photos
@@ -57,7 +57,7 @@ def _status():
     return {
         "model": face.MODEL_NAME, "vector_db": "Qdrant server" if recognizer.store.server else "Qdrant nhúng",
         "collection": config.QDRANT_COLLECTION, "vectors": recognizer.store.count(),
-        "people": len(recognizer.names()), "camera": str(camera.source), "camera_error": camera.error,
+        "people": len(recognizer.names()), "camera": camera.label, "camera_error": camera.error,
         "camera_fps": round(camera.fps, 1), "process_interval_s": config.PROCESS_INTERVAL,
         "threshold": config.DISTANCE_THRESHOLD, "match_ratio": config.MATCH_RATIO,
         "confirm_needed": config.CONFIRM_NEEDED, "frames": m.frames, "faces": m.faces, "checkins": m.checkins,
@@ -186,7 +186,7 @@ def main():
     camera = face.Camera(config.CAMERA_SOURCE)
     recognizer = face.Recognizer(camera, faceengine.FaceEngine(), store)
     print(f"Service nhận dạng: {store.count()} vector trong Qdrant ({config.QDRANT_COLLECTION}), "
-          f"camera {config.CAMERA_SOURCE} — http://{config.RECOGNIZER_HOST}:{config.RECOGNIZER_PORT}", flush=True)
+          f"camera {camera.label} — http://{config.RECOGNIZER_HOST}:{config.RECOGNIZER_PORT}", flush=True)
     logging.getLogger("werkzeug").addFilter(lambda r: "/api/live" not in r.getMessage())   # web hỏi ~5 lần/giây
     app.run(host=config.RECOGNIZER_HOST, port=config.RECOGNIZER_PORT, threaded=True)
 

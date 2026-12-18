@@ -14,6 +14,8 @@ import json
 import shutil
 import time
 import traceback
+import threading
+import uuid
 import urllib.error
 import urllib.request
 from datetime import date, datetime
@@ -25,7 +27,7 @@ from flask import (Flask, Response, jsonify, redirect, render_template, request,
 from werkzeug.exceptions import HTTPException
 
 import config
-import db
+from storage import db
 import excel
 from people import ascii_text, person_dirs, photos
 
@@ -166,7 +168,7 @@ def _range():
 
 
 def _image_url(img_url):
-    return f"/{img_url}" if img_url and (config.DATA_DIR / img_url).is_file() else None
+    return f"/{img_url}" if img_url and (config.LOG_DIR.parent / img_url).is_file() else None
 
 
 @app.get("/api/members")
@@ -235,8 +237,8 @@ def _save_upload(user_id, when, data_url):
     if image is None:
         raise ValueError("ảnh không đọc được")
     img_url = f"logs/{when:%Y_%m_%d}/{user_id}/{int(when.timestamp())}.jpg"
-    (config.DATA_DIR / img_url).parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(config.DATA_DIR / img_url), image, [cv2.IMWRITE_JPEG_QUALITY, 85])
+    (config.LOG_DIR.parent / img_url).parent.mkdir(parents=True, exist_ok=True)
+    cv2.imwrite(str(config.LOG_DIR.parent / img_url), image, [cv2.IMWRITE_JPEG_QUALITY, 85])
     return img_url
 
 
@@ -308,7 +310,52 @@ def api_add_employee():
 @app.post("/api/employees/<int:user_id>/capture")
 @admin_required
 def api_capture(user_id):
-    return relay("POST", f"/api/capture/{user_id}")
+    if request.mimetype != "image/jpeg":
+        return jsonify(error="Cần gửi ảnh JPEG từ camera máy đang truy cập"), 415
+    if not request.content_length or request.content_length > 2 * 1024 * 1024:
+        return jsonify(error="Ảnh quá lớn hoặc trống"), 413
+    name = db.member_names().get(user_id)
+    if not name:
+        return jsonify(error="Nhân viên không còn hoạt động"), 404
+    data = request.get_data(cache=False)
+    if not data.startswith(b"\xff\xd8"):
+        raise ValueError("Ảnh JPEG không hợp lệ")
+    frame = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if frame is None or max(frame.shape[:2]) > 1600:
+        raise ValueError("Không đọc được ảnh hoặc kích thước vượt quá 1600 pixel")
+    with _capture_lock:
+        crop = _client_face(frame)
+        if crop is None:
+            return jsonify(error="Chỉ để một khuôn mặt rõ trong khung hình"), 422
+        folder = person_dirs().get(user_id)
+        if folder is None:
+            safe_name = "".join(c for c in ascii_text(name) if c.isalnum() or c == " ").strip()
+            folder = config.TRAIN_DIR / f"{user_id}_{safe_name}"
+            folder.mkdir(parents=True, exist_ok=True)
+        ok, encoded = cv2.imencode(".jpg", crop, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        if not ok:
+            raise ValueError("Không thể lưu ảnh")
+        target = folder / f"client_{uuid.uuid4().hex}.jpg"
+        temp = target.with_suffix(".tmp")
+        temp.write_bytes(encoded.tobytes())
+        temp.replace(target)
+        return jsonify(photos=len(photos(folder)))
+
+
+_capture_lock = threading.Lock()
+_capture_engine = None
+
+
+def _client_face(frame):
+    from types import SimpleNamespace
+
+    import face
+    import faceengine
+
+    global _capture_engine
+    if _capture_engine is None:
+        _capture_engine = SimpleNamespace(detector=faceengine.Detector(threads=2))
+    return face.capture_face(_capture_engine, frame)
 
 
 @app.post("/api/train")
@@ -334,7 +381,8 @@ def main():
     config.TRAIN_DIR.mkdir(parents=True, exist_ok=True)
     config.LOG_DIR.mkdir(parents=True, exist_ok=True)
     db.init()
-    db.sync_members({uid: d.name.split("_", 1)[1] for uid, d in person_dirs().items()})
+    if config.DB_BACKEND == "postgres":
+        db.sync_members({uid: d.name.split("_", 1)[1] for uid, d in person_dirs().items()})
     print(f"Web admin: http://localhost:{config.PORT}  (service nhận dạng: {config.RECOGNIZER_URL})", flush=True)
     # trang camera hỏi /api/live ~5 lần/giây và /api/recent mỗi giây: không ghi log từng lượt
     quiet = ("/api/live", "/api/recent")
